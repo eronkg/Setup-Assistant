@@ -1,0 +1,42 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+use sysinfo::System;
+
+#[derive(serde::Serialize)]
+struct Sys { name: String, version: String, arch: String, desktop: String, detected: String }
+
+/// Somente leitura: identifica o sistema em execução.
+#[tauri::command]
+fn system_info() -> Sys {
+    let unknown = || "Não disponível".to_string();
+    let name = System::long_os_version().unwrap_or_else(unknown);
+    let release = std::fs::read_to_string("/etc/os-release").unwrap_or_default().to_lowercase();
+    let detected = if cfg!(windows) {
+        if name.contains("Windows 11") { "Windows 11".into() }
+        else if name.contains("Windows 10") { "Windows 10".into() }
+        else { name.clone() }
+    } else if release.contains("bazzite") {
+        "Bazzite".into()
+    } else {
+        match System::distribution_id().as_str() {
+            "fedora" => "Fedora".into(),
+            "ubuntu" => "Ubuntu".into(),
+            "debian" => "Debian".into(),
+            other => other.to_string(),
+        }
+    };
+    Sys {
+        name,
+        version: System::os_version().unwrap_or_else(unknown),
+        arch: std::env::consts::ARCH.into(),
+        desktop: if cfg!(windows) { "Área de trabalho do Windows".into() }
+                 else { std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_else(|_| unknown()) },
+        detected,
+    }
+}
+
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![system_info])
+        .run(tauri::generate_context!())
+        .expect("erro ao iniciar o Setup Assistant");
+}
