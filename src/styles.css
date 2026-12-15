@@ -35,3 +35,9 @@ input{accent-color:var(--gold)}
 .muted{color:var(--muted)}
 .bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tools input{flex:1;min-width:180px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.55em 1em}
+.pick{display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.pick strong{font-size:17px;margin:0}
+.pick input{align-self:flex-end;margin-bottom:-18px}
+.pick.off{opacity:.55;cursor:default}
