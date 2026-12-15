@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Computer from "./Computer";
 import Apps from "./Apps";
+import logo from "./assets/logo.png";
 
 type Sys = { name: string; version: string; arch: string; desktop: string; detected: string };
 const SYSTEMS = ["Windows 11", "Windows 10", "Bazzite", "Fedora", "Ubuntu", "Debian"];
@@ -32,7 +33,7 @@ export default function App() {
   }, []);
 
   if (stage === "splash")
-    return (<main className="center"><div className="ring" /><h1>Setup Assistant</h1><p role="status">Identificando o sistema…</p></main>);
+    return (<main className="center"><img className="logo pulse" src={logo} alt="" /><h1>Setup Assistant</h1><p role="status">Identificando o sistema…</p></main>);
 
   const foreign = sys && chosen !== sys.detected;
   const picker = (
@@ -48,7 +49,7 @@ export default function App() {
   if (stage === "welcome")
     return (
       <main className="center enter">
-        <h1>Boas-vindas</h1>
+        <img className="logo" src={logo} alt="" /><h1>Boas-vindas</h1>
         <p>{error || `Detectamos ${sys?.name} (${sys?.arch}).`}</p>
         {picker}{warning}
         <button disabled={!chosen} onClick={() => setStage("app")}>Entrar no programa</button>
@@ -59,6 +60,7 @@ export default function App() {
   return (
     <div className={open ? "shell" : "shell closed"}>
       <nav>
+        <img className="navlogo" src={logo} alt="Setup Assistant" />
         <button className="ghost" aria-expanded={open} aria-label="Abrir ou fechar menu" onClick={() => setOpen(!open)}>☰</button>
         {open && PAGES.map((p) => (
           <button key={p} className={p === page ? "item active" : "item"} aria-current={p === page ? "page" : undefined} onClick={() => setPage(p)}>{p}</button>

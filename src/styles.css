@@ -37,7 +37,17 @@ input{accent-color:var(--gold)}
 .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .tools input{flex:1;min-width:180px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.55em 1em}
-.pick{display:flex;flex-direction:column;gap:4px;cursor:pointer}
-.pick strong{font-size:17px;margin:0}
-.pick input{align-self:flex-end;margin-bottom:-18px}
-.pick.off{opacity:.55;cursor:default}
+.logo{width:96px;height:96px;border-radius:22px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.85}}
+.navlogo{width:40px;height:40px;border-radius:10px;margin:2px 0 8px 4px}
+.cols{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.col{flex:0 0 270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.col h4{margin:6px 8px 10px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background .15s}
+.row:hover{background:#202124}
+.row.off{opacity:.55;cursor:default}
+.txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{flex:0 0 34px;height:34px;border-radius:8px;background:#232427;display:inline-grid;place-items:center;font-weight:600;color:var(--gold);vertical-align:middle}
+.tile svg{width:20px;height:20px}

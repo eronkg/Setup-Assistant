@@ -1,0 +1,52 @@
+# id|nome|descrição|categoria|flatpak|winget|logo   ("-" = indisponível)
+firefox|Firefox|Navegador de código aberto|Navegadores|org.mozilla.firefox|Mozilla.Firefox|firefox
+brave|Brave|Bloqueio de anúncios embutido|Navegadores|com.brave.Browser|Brave.Brave|brave
+chrome|Google Chrome|Navegador mais usado|Navegadores|com.google.Chrome|Google.Chrome|googlechrome
+vivaldi|Vivaldi|Navegador personalizável|Navegadores|com.vivaldi.Vivaldi|VivaldiTechnologies.Vivaldi|vivaldi
+discord|Discord|Voz e texto para comunidades|Comunicação|com.discordapp.Discord|Discord.Discord|discord
+telegram|Telegram|Mensagens rápidas|Comunicação|org.telegram.desktop|Telegram.TelegramDesktop|telegram
+signal|Signal|Mensagens privadas|Comunicação|org.signal.Signal|OpenWhisperSystems.Signal|signal
+zoom|Zoom|Videochamadas|Comunicação|us.zoom.Zoom|Zoom.Zoom|zoom
+slack|Slack|Chat para equipes|Comunicação|com.slack.Slack|SlackTechnologies.Slack|slack
+thunderbird|Thunderbird|Cliente de e-mail|Comunicação|org.mozilla.Thunderbird|Mozilla.Thunderbird|thunderbird
+libreoffice|LibreOffice|Suíte de escritório|Produtividade|org.libreoffice.LibreOffice|TheDocumentFoundation.LibreOffice|libreoffice
+onlyoffice|ONLYOFFICE|Editor compatível com Office|Produtividade|org.onlyoffice.desktopeditors|ONLYOFFICE.DesktopEditors|onlyoffice
+obsidian|Obsidian|Notas em Markdown|Produtividade|md.obsidian.Obsidian|Obsidian.Obsidian|obsidian
+joplin|Joplin|Notas com sincronização|Produtividade|net.cozic.joplin_desktop|Joplin.Joplin|joplin
+calibre|Calibre|Biblioteca de e-books|Produtividade|com.calibre_ebook.calibre|calibre.calibre|calibre
+dropbox|Dropbox|Arquivos na nuvem|Produtividade|com.dropbox.Client|Dropbox.Dropbox|dropbox
+nextcloud|Nextcloud|Nuvem própria|Produtividade|com.nextcloud.desktopclient.nextcloud|Nextcloud.NextcloudDesktop|nextcloud
+gimp|GIMP|Edição de imagens|Edição e criação|org.gimp.GIMP|GIMP.GIMP|gimp
+krita|Krita|Pintura digital|Edição e criação|org.kde.krita|KDE.Krita|krita
+inkscape|Inkscape|Ilustração vetorial|Edição e criação|org.inkscape.Inkscape|Inkscape.Inkscape|inkscape
+blender|Blender|Modelagem 3D e animação|Edição e criação|org.blender.Blender|BlenderFoundation.Blender|blender
+kdenlive|Kdenlive|Editor de vídeo|Edição e criação|org.kde.kdenlive|KDE.Kdenlive|kdenlive
+shotcut|Shotcut|Editor de vídeo simples|Edição e criação|org.shotcut.Shotcut|Meltytech.Shotcut|shotcut
+audacity|Audacity|Editor de áudio|Edição e criação|org.audacityteam.Audacity|Audacity.Audacity|audacity
+darktable|darktable|Revelação de fotos RAW|Edição e criação|org.darktable.Darktable|darktable.darktable|darktable
+handbrake|HandBrake|Conversor de vídeo|Edição e criação|fr.handbrake.ghb|HandBrake.HandBrake|handbrake
+obs|OBS Studio|Gravação e transmissão|Edição e criação|com.obsproject.Studio|OBSProject.OBSStudio|obsstudio
+vlc|VLC|Player de vídeo e áudio|Multimídia|org.videolan.VLC|VideoLAN.VLC|vlcmediaplayer
+mpv|mpv|Player leve|Multimídia|io.mpv.Mpv|-|mpv
+spotify|Spotify|Streaming de música|Multimídia|com.spotify.Client|Spotify.Spotify|spotify
+vscode|Visual Studio Code|Editor de código|Desenvolvimento|com.visualstudio.code|Microsoft.VisualStudioCode|visualstudiocode
+vscodium|VSCodium|VS Code sem telemetria|Desenvolvimento|com.vscodium.codium|VSCodium.VSCodium|vscodium
+git|Git|Controle de versão|Desenvolvimento|-|Git.Git|git
+githubdesktop|GitHub Desktop|Interface gráfica do Git|Desenvolvimento|io.github.shiftey.Desktop|GitHub.GitHubDesktop|github
+postman|Postman|Testes de API|Desenvolvimento|com.getpostman.Postman|Postman.Postman|postman
+dbeaver|DBeaver|Banco de dados|Desenvolvimento|io.dbeaver.DBeaverCommunity|dbeaver.dbeaver|dbeaver
+notepadpp|Notepad++|Editor de texto|Desenvolvimento|-|Notepad++.Notepad++|notepadplusplus
+bitwarden|Bitwarden|Gerenciador de senhas|Segurança e rede|com.bitwarden.desktop|Bitwarden.Bitwarden|bitwarden
+keepassxc|KeePassXC|Cofre de senhas local|Segurança e rede|org.keepassxc.KeePassXC|KeePassXCTeam.KeePassXC|keepassxc
+protonvpn|Proton VPN|VPN sem registro|Segurança e rede|com.protonvpn.www|Proton.ProtonVPN|protonvpn
+wireshark|Wireshark|Análise de rede|Segurança e rede|org.wireshark.Wireshark|WiresharkFoundation.Wireshark|wireshark
+anydesk|AnyDesk|Acesso remoto|Segurança e rede|com.anydesk.Anydesk|AnyDeskSoftwareGmbH.AnyDesk|anydesk
+qbittorrent|qBittorrent|Cliente de torrent|Utilitários|org.qbittorrent.qBittorrent|qBittorrent.qBittorrent|qbittorrent
+localsend|LocalSend|Enviar arquivos na rede local|Utilitários|org.localsend.localsend_app|LocalSend.LocalSend|localsend
+bleachbit|BleachBit|Limpeza do sistema|Utilitários|org.bleachbit.BleachBit|BleachBit.BleachBit|-
+peazip|PeaZip|Compactador de arquivos|Utilitários|io.github.peazip.PeaZip|Giorgiotani.Peazip|-
+7zip|7-Zip|Compactador popular|Utilitários|-|7zip.7zip|7zip
+flatseal|Flatseal|Permissões dos apps Flatpak|Utilitários|com.github.tchx84.Flatseal|-|flatpak
+powertoys|PowerToys|Ferramentas extras do Windows|Utilitários|-|Microsoft.PowerToys|-
+sharex|ShareX|Capturas de tela|Utilitários|-|ShareX.ShareX|-
+rufus|Rufus|Pendrive de boot|Utilitários|-|Rufus.Rufus|-
