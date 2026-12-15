@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod hw;
 use sysinfo::System;
 
 #[derive(serde::Serialize)]
@@ -34,9 +35,14 @@ fn system_info() -> Sys {
     }
 }
 
+#[tauri::command]
+async fn hardware() -> hw::Hw {
+    hw::collect()
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![system_info])
+        .invoke_handler(tauri::generate_handler![system_info, hardware])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Setup Assistant");
 }

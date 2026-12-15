@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import Computer from "./Computer";
 
 type Sys = { name: string; version: string; arch: string; desktop: string; detected: string };
 const SYSTEMS = ["Windows 11", "Windows 10", "Bazzite", "Fedora", "Ubuntu", "Debian"];
@@ -70,6 +71,8 @@ export default function App() {
             {warning}
             <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </>
+        ) : page === "Meu computador" ? (
+          <Computer />
         ) : page === "Preferências" ? (
           <>
             {picker}{warning}
