@@ -33,7 +33,7 @@ function List({ items, sel, toggle }: { items: App[]; sel: string[]; toggle: (id
   );
 }
 
-export default function Apps() {
+export default function Apps({ only, recommended }: { only?: string; recommended?: string[] }) {
   const [apps, setApps] = useState<App[] | null>(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
@@ -48,12 +48,13 @@ export default function Apps() {
   useEffect(() => { load(); }, []);
 
   const [open, setOpen] = useState<string | null>(null);
+  const pool = useMemo(() => (apps ?? []).filter((a) => (only ? a.category === only : a.category !== "Gaming")), [apps, only]);
   const cats = useMemo(() => {
     const m = new Map<string, App[]>();
-    (apps ?? []).forEach((a) => m.set(a.category, [...(m.get(a.category) ?? []), a]));
+    pool.forEach((a) => m.set(a.category, [...(m.get(a.category) ?? []), a]));
     return [...m];
-  }, [apps]);
-  const found = (apps ?? []).filter((a) => `${a.name} ${a.desc}`.toLowerCase().includes(q.toLowerCase()));
+  }, [pool]);
+  const found = pool.filter((a) => `${a.name} ${a.desc}`.toLowerCase().includes(q.toLowerCase()));
   const chosen = (apps ?? []).filter((a) => sel.includes(a.id));
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -105,9 +106,10 @@ export default function Apps() {
       {error && <p className="warn">{error}</p>}
       <div className="tools">
         <input type="search" placeholder="Buscar aplicativos" value={q} onChange={(e) => setQ(e.target.value)} />
+        {recommended && <button onClick={() => setSel((apps ?? []).filter((a) => recommended.includes(a.id) && a.available && !a.installed).map((a) => a.id))}>Selecionar recomendados</button>}
         <button className="primary" disabled={!sel.length} onClick={() => setPhase("confirm")}>Instalar selecionados ({sel.length})</button>
       </div>
-      {q ? <List items={found} sel={sel} toggle={toggle} />
+      {only || q ? <List items={found} sel={sel} toggle={toggle} />
         : open === null ? (
           <div className="cards">
             {cats.map(([cat, list]) => (

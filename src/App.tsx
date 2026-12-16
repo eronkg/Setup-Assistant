@@ -2,8 +2,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Computer from "./Computer";
 import Apps from "./Apps";
+import Gaming from "./Gaming";
 import logo from "./assets/logo.png";
 
+type Dev = { kind: string; model: string };
 type Sys = { name: string; version: string; arch: string; desktop: string; detected: string };
 const SYSTEMS = ["Windows 11", "Windows 10", "Bazzite", "Fedora", "Ubuntu", "Debian"];
 const ICONS: Record<string, string> = { "Visão geral": "🏠", "Meu computador": "💻", "Aplicativos": "📦", "Gaming": "🎮", "Manutenção": "🔧", "Preferências": "⚙️" };
@@ -13,13 +15,14 @@ export default function App() {
   const [stage, setStage] = useState<"splash" | "welcome" | "app">("splash");
   const [sys, setSys] = useState<Sys | null>(null);
   const [error, setError] = useState("");
+  const [dev, setDev] = useState<Dev | null>(null);
   const [chosen, setChosen] = useState("");
   const [page, setPage] = useState(PAGES[0]);
   const [open, setOpen] = useState(true);
   const [motion, setMotion] = useState(() => localStorage.getItem("motion") !== "off");
   const [glass, setGlass] = useState(() => localStorage.getItem("glass") !== "off");
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") ?? "dark");
-  const [transp, setTransp] = useState(() => Number(localStorage.getItem("transp") ?? 35));
+  const [transp, setTransp] = useState(() => Number(localStorage.getItem("transp") ?? 0));
 
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? "on" : "off";
@@ -51,6 +54,13 @@ export default function App() {
       invoke<Sys>("system_info")
         .then((s) => { setSys(s); setChosen(s.detected); })
         .catch((e) => setError(`Não foi possível identificar o sistema: ${e}`)),
+      invoke<Dev>("device_info")
+        .then((d) => {
+          setDev(d);
+          document.documentElement.dataset.device = d.kind;
+          if (d.kind === "handheld" && localStorage.getItem("menu") === null) setOpen(false);
+        })
+        .catch(() => {}),
       wait,
     ]).then(() => setStage("welcome"));
   }, []);
@@ -79,12 +89,12 @@ export default function App() {
       </main>
     );
 
-  const facts = sys ? [["Sistema", sys.name], ["Versão", sys.version], ["Arquitetura", sys.arch], ["Ambiente", sys.desktop]] : [];
+  const facts = sys ? [["Sistema", sys.name], ["Versão", sys.version], ["Arquitetura", sys.arch], ["Ambiente", sys.desktop], ...(dev ? [["Dispositivo", dev.model]] : [])] : [];
   return (
     <div className={open ? "shell" : "shell closed"}>
       <nav>
         <img className="navlogo" src={logo} alt="Setup Assistant" />
-        <button className="ghost" aria-expanded={open} aria-label="Abrir ou fechar menu" onClick={() => setOpen(!open)}>☰</button>
+        <button className="ghost" aria-expanded={open} aria-label="Abrir ou fechar menu" onClick={() => { localStorage.setItem("menu", "x"); setOpen(!open); }}>☰</button>
         <div className="menu" style={{ "--idx": PAGES.indexOf(page) } as CSSProperties}>
           <i className="pill" />
           {PAGES.map((p) => (
@@ -102,6 +112,8 @@ export default function App() {
             {warning}
             <div className="cards">{facts.map(([k, v]) => <div className="card fact" key={k}><div className="muted">{k}</div><strong>{v}</strong></div>)}</div>
           </>
+        ) : page === "Gaming" ? (
+          <Gaming />
         ) : page === "Aplicativos" ? (
           <Apps />
         ) : page === "Meu computador" ? (

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod apps;
+mod gaming;
 mod hw;
 use sysinfo::System;
 
@@ -51,6 +52,16 @@ async fn install_app(id: String) -> Result<(), String> {
     apps::install(&id)
 }
 
+#[tauri::command]
+async fn device_info() -> gaming::Device {
+    gaming::device()
+}
+
+#[tauri::command]
+async fn gaming_profile() -> gaming::Profile {
+    gaming::profile()
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -66,7 +77,7 @@ fn main() {
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app])
+        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app, device_info, gaming_profile])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Setup Assistant");
 }

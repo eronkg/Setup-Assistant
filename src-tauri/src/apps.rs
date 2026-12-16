@@ -1,7 +1,7 @@
 use std::process::Command;
 
 struct Def { id: String, name: String, desc: String, cat: String,
-             flatpak: Option<String>, winget: Option<String>, logo: Option<String> }
+             flatpak: Option<String>, winget: Option<String>, logo: Option<String>, bin: Option<String> }
 
 // Catálogo fixo (catalog.tsv): o app só instala o que está nessa lista.
 fn catalog() -> Vec<Def> {
@@ -10,8 +10,8 @@ fn catalog() -> Vec<Def> {
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
         .filter_map(|l| {
             let f: Vec<&str> = l.split('|').map(str::trim).collect();
-            (f.len() == 7).then(|| Def { id: f[0].into(), name: f[1].into(), desc: f[2].into(), cat: f[3].into(),
-                flatpak: opt(f[4]), winget: opt(f[5]), logo: opt(f[6]) })
+            (f.len() == 7 || f.len() == 8).then(|| Def { id: f[0].into(), name: f[1].into(), desc: f[2].into(), cat: f[3].into(),
+                flatpak: opt(f[4]), winget: opt(f[5]), logo: opt(f[6]), bin: f.get(7).and_then(|b| opt(b)) })
         }).collect()
 }
 
@@ -21,7 +21,11 @@ pub struct AppInfo { id: String, name: String, desc: String, category: String,
 
 fn target(d: &Def) -> Option<String> { if cfg!(windows) { d.winget.clone() } else { d.flatpak.clone() } }
 
-fn cmd(program: &str) -> Command {
+pub(crate) fn in_path(bin: &str) -> bool {
+    std::env::var_os("PATH").map_or(false, |p| std::env::split_paths(&p).any(|d| d.join(bin).is_file()))
+}
+
+pub(crate) fn cmd(program: &str) -> Command {
     let mut c = Command::new(program);
     c.env_remove("LD_LIBRARY_PATH"); // o AppImage não deve interferir no flatpak
     #[cfg(windows)]
@@ -44,7 +48,8 @@ pub fn list() -> Vec<AppInfo> {
         AppInfo {
             id: d.id.clone(), name: d.name.clone(), desc: d.desc.clone(), category: d.cat.clone(), logo: d.logo.clone(),
             available: t.is_some(),
-            installed: t.as_deref().map_or(false, |t| text.lines().any(|l| if cfg!(windows) { l.contains(t) } else { l.trim() == t })),
+            installed: t.as_deref().map_or(false, |t| text.lines().any(|l| if cfg!(windows) { l.contains(t) } else { l.trim() == t }))
+                || (!cfg!(windows) && d.bin.as_deref().map_or(false, in_path)),
             command: t.as_deref().map(command_text).unwrap_or_default(),
         }
     }).collect()

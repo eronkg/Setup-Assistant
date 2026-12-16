@@ -50,3 +50,12 @@ flatseal|Flatseal|Permissões dos apps Flatpak|Utilitários|com.github.tchx84.Fl
 powertoys|PowerToys|Ferramentas extras do Windows|Utilitários|-|Microsoft.PowerToys|-
 sharex|ShareX|Capturas de tela|Utilitários|-|ShareX.ShareX|-
 rufus|Rufus|Pendrive de boot|Utilitários|-|Rufus.Rufus|-
+steam|Steam|Loja e biblioteca de jogos|Gaming|com.valvesoftware.Steam|Valve.Steam|steam|steam
+epic|Epic Games Launcher|Loja da Epic Games|Gaming|-|EpicGames.EpicGamesLauncher|epicgames
+gog|GOG Galaxy|Biblioteca da GOG|Gaming|-|GOG.Galaxy|gogdotcom
+ubisoft|Ubisoft Connect|Launcher da Ubisoft|Gaming|-|Ubisoft.Connect|ubisoft
+ea|EA app|Launcher da EA|Gaming|-|ElectronicArts.EADesktop|ea
+heroic|Heroic Games Launcher|Epic, GOG e Amazon no Linux|Gaming|com.heroicgameslauncher.hgl|HeroicGamesLauncher.HeroicGamesLauncher|heroicgameslauncher
+lutris|Lutris|Jogos e emuladores em um só lugar|Gaming|net.lutris.Lutris|-|lutris|lutris
+bottles|Bottles|Roda programas do Windows|Gaming|com.usebottles.bottles|-|bottles
+protonupqt|ProtonUp-Qt|Instala Proton-GE e Wine-GE|Gaming|net.davidotek.pupgui2|-|-
