@@ -4,6 +4,9 @@ import Computer from "./Computer";
 import Apps from "./Apps";
 import Gaming from "./Gaming";
 import Maintenance from "./Maintenance";
+import Tools from "./Tools";
+import DiskAlert from "./DiskAlert";
+import { startGamepad } from "./gamepad";
 import logo from "./assets/logo.png";
 
 type Dev = { kind: string; model: string };
@@ -22,6 +25,16 @@ export default function App() {
   const [glass, setGlass] = useState(() => localStorage.getItem("glass") !== "off");
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") ?? "dark");
   const [transp, setTransp] = useState(() => Number(localStorage.getItem("transp") ?? 0));
+
+  const [color, setColor] = useState(() => localStorage.getItem("color") ?? "");
+  const [newer, setNewer] = useState("");
+  useEffect(() => startGamepad(), []);
+  useEffect(() => { invoke<string | null>("new_version").then((v) => setNewer(v ?? "")).catch((e) => console.warn("Versão nova:", e)); }, []);
+  useEffect(() => {
+    const style = document.documentElement.style;
+    ["--accent", "--blue", "--btn-bg"].forEach((k) => (color ? style.setProperty(k, color) : style.removeProperty(k)));
+    localStorage.setItem("color", color);
+  }, [color]);
 
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? "on" : "off";
@@ -92,6 +105,8 @@ export default function App() {
         </div>
       </nav>
       <section key={page} className="enter page">
+        <DiskAlert />
+        {newer && <p className="alert">Há uma versão nova do Setup Assistant: {newer}</p>}
         <h2>{page}</h2>
         {page === "Visão geral" ? (
           <>
@@ -111,6 +126,12 @@ export default function App() {
                 <option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (segue o sistema)</option>
               </select>
             </label>
+            <label className="field">Cor de destaque
+              <select value={color} onChange={(e) => setColor(e.target.value)}>
+                <option value="">Padrão</option><option value="#4f9d69">Verde</option><option value="#9b6fd4">Roxo</option>
+                <option value="#d9773f">Laranja</option><option value="#d45d79">Rosa</option>
+              </select>
+            </label>
             <label className="field">Transparência da janela: {transp}%
               <input type="range" min={0} max={80} value={transp} onChange={(e) => setTransp(Number(e.target.value))} />
             </label>
@@ -118,7 +139,12 @@ export default function App() {
             <label className="check"><input type="checkbox" checked={glass} onChange={(e) => setGlass(e.target.checked)} /> Efeito de vidro (desligue se ficar pesado)</label>
           </>
         ) : (
-          <Maintenance />
+          <>
+            <Maintenance />
+            <Tools group="tweak" />
+            <Tools group="bloat" />
+            <Tools group="system" />
+          </>
         )}
       </section>
     </div>

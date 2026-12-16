@@ -160,3 +160,10 @@ nav .ghost{width:46px;padding:0;height:40px}
 .field{max-width:100%}
 .check{display:flex;align-items:center;gap:10px}
 @media (max-width:900px){.page{padding:22px 18px}}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+progress{width:100%;height:10px;accent-color:#5C8BD9}
+.tools{flex-wrap:wrap}
+.graph{width:100%;height:90px}
+.specs{white-space:pre-wrap;user-select:text;margin:0}
+.alert{padding:10px 14px;border:1px solid #d9a441;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Apps from "./Apps";
+import Tools from "./Tools";
 import DeviceArt from "./DeviceArt";
 
 type Prof = {
@@ -32,6 +33,7 @@ export default function Gaming() {
         )}
         <DeviceArt kind={p.device.kind} />
       </div>
+      <Tools group="game" />
       <h3>Recomendações para o seu aparelho</h3>
       <ul className="tips">{p.tips.map((t) => <li key={t}>{t}</li>)}</ul>
       <h3>Launchers e ferramentas</h3>

@@ -2,6 +2,8 @@
 mod apps;
 mod gaming;
 mod hw;
+mod tools;
+mod health;
 mod maintenance;
 use sysinfo::System;
 
@@ -51,14 +53,48 @@ async fn hardware() -> Result<hw::Hw, String> { blocking(hw::collect).await }
 #[tauri::command]
 async fn apps_list() -> Result<Vec<apps::AppInfo>, String> { blocking(apps::list).await }
 #[tauri::command]
-async fn install_app(id: String) -> Result<(), String> {
-    blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); apps::install(&id) }).await?
+async fn app_action(app: tauri::AppHandle, id: String, action: String) -> Result<(), String> {
+    use tauri::Emitter;
+    blocking(move || {
+        let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner());
+        let r = apps::action(&id, &action, &|line| { let _ = app.emit("progress", line); });
+        tools::record(&format!("{action} {id}"), r.as_ref().err().map(String::as_str));
+        r
+    }).await?
 }
+#[tauri::command]
+async fn app_updates() -> Result<Vec<String>, String> { blocking(apps::updates).await }
+#[tauri::command]
+async fn open_app(id: String) -> Result<(), String> { blocking(move || apps::open(&id)).await? }
+#[tauri::command]
+async fn app_size(id: String) -> Result<Option<String>, String> { blocking(move || apps::size(&id)).await }
+#[tauri::command]
+async fn health() -> Result<health::Health, String> { blocking(health::collect).await }
+#[tauri::command]
+fn tools_list() -> Vec<tools::Tool> { tools::list() }
+#[tauri::command]
+fn history() -> Vec<String> { tools::history() }
+#[tauri::command]
+async fn tool_preview(id: String) -> Result<String, String> { blocking(move || tools::preview(&id)).await }
+#[tauri::command]
+async fn tool_run(id: String) -> Result<String, String> {
+    blocking(move || {
+        let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner());
+        let r = tools::run(&id);
+        tools::record(&id, r.as_ref().err().map(String::as_str));
+        r
+    }).await?
+}
+#[tauri::command]
+async fn new_version() -> Result<Option<String>, String> { blocking(tools::new_version).await }
 #[tauri::command]
 fn tasks_list() -> Vec<maintenance::Task> { maintenance::list() }
 #[tauri::command]
 async fn run_task(id: String) -> Result<String, String> {
-    blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); maintenance::run(&id) }).await?
+    blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); let r = maintenance::run(&id);
+        tools::record(&id, r.as_ref().err().map(String::as_str));
+        r
+    }).await?
 }
 #[tauri::command]
 async fn device_info() -> Result<gaming::Device, String> { blocking(gaming::device).await }
@@ -80,7 +116,7 @@ fn main() {
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app, tasks_list, run_task, device_info, gaming_profile])
+        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, new_version, tools_list, history, tool_preview, tool_run, health, app_action, app_updates, open_app, app_size, tasks_list, run_task, device_info, gaming_profile])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Setup Assistant");
 }

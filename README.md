@@ -13,7 +13,7 @@ Meu nome é **Eron**, e este é um trabalho independente e sem fins lucrativos, 
 - Traz uma área de jogos, com dicas para o aparelho detectado
 - Ajuda na manutenção e nas atualizações do sistema
 
-Testado no Bazzite. A versão para Windows ainda não foi testada.
+Testado no Windows e no Bazzite.
 
 ## Como baixar
 
