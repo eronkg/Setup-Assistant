@@ -17,6 +17,22 @@ function Logo({ app }: { app: App }) {
   );
 }
 
+function List({ items, sel, toggle }: { items: App[]; sel: string[]; toggle: (id: string) => void }) {
+  return (
+    <div className="panel list">
+      {items.map((a) => (
+        <label key={a.id} className={`row${a.installed || !a.available ? " off" : ""}`}>
+          <Logo app={a} />
+          <span className="txt"><strong>{a.name}</strong><small className="muted">{a.desc}</small></span>
+          {a.installed ? <small className="warn">Instalado</small>
+            : !a.available ? <small className="muted">Indisponível</small>
+            : <input type="checkbox" checked={sel.includes(a.id)} onChange={() => toggle(a.id)} />}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export default function Apps() {
   const [apps, setApps] = useState<App[] | null>(null);
   const [error, setError] = useState("");
@@ -31,12 +47,13 @@ export default function Apps() {
     invoke<App[]>("apps_list").then(setApps).catch((e) => setError(`Não foi possível ler o catálogo: ${e}`));
   useEffect(() => { load(); }, []);
 
-  const columns = useMemo(() => {
+  const [open, setOpen] = useState<string | null>(null);
+  const cats = useMemo(() => {
     const m = new Map<string, App[]>();
-    (apps ?? []).filter((a) => `${a.name} ${a.desc}`.toLowerCase().includes(q.toLowerCase()))
-      .forEach((a) => m.set(a.category, [...(m.get(a.category) ?? []), a]));
+    (apps ?? []).forEach((a) => m.set(a.category, [...(m.get(a.category) ?? []), a]));
     return [...m];
-  }, [apps, q]);
+  }, [apps]);
+  const found = (apps ?? []).filter((a) => `${a.name} ${a.desc}`.toLowerCase().includes(q.toLowerCase()));
   const chosen = (apps ?? []).filter((a) => sel.includes(a.id));
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -75,7 +92,7 @@ export default function Apps() {
           ))}
         </dl>
         {phase === "confirm" && (<>
-          <button onClick={run}>Confirmar e instalar</button>{" "}
+          <button className="primary" onClick={run}>Confirmar e instalar</button>{" "}
           <button className="ghost" onClick={() => setPhase("pick")}>Voltar</button>
         </>)}
         {phase === "run" && <button className="ghost" onClick={() => (cancel.current = true)}>Cancelar após o atual</button>}
@@ -88,25 +105,26 @@ export default function Apps() {
       {error && <p className="warn">{error}</p>}
       <div className="tools">
         <input type="search" placeholder="Buscar aplicativos" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button disabled={!sel.length} onClick={() => setPhase("confirm")}>Instalar selecionados ({sel.length})</button>
+        <button className="primary" disabled={!sel.length} onClick={() => setPhase("confirm")}>Instalar selecionados ({sel.length})</button>
       </div>
-      <div className="cols">
-        {columns.map(([cat, list]) => (
-          <section key={cat} className="col">
-            <h4>{CAT_ICON[cat] ?? "📦"} {cat} <span className="muted">{list.length}</span></h4>
-            {list.map((a) => (
-              <label key={a.id} className={`row${a.installed || !a.available ? " off" : ""}`}>
-                <Logo app={a} />
-                <span className="txt"><strong>{a.name}</strong><small className="muted">{a.desc}</small></span>
-                {a.installed ? <small className="warn">Instalado</small>
-                  : !a.available ? <small className="muted">Indisponível</small>
-                  : <input type="checkbox" checked={sel.includes(a.id)} onChange={() => toggle(a.id)} />}
-              </label>
+      {q ? <List items={found} sel={sel} toggle={toggle} />
+        : open === null ? (
+          <div className="cards">
+            {cats.map(([cat, list]) => (
+              <button key={cat} className="card cat" onClick={() => setOpen(cat)}>
+                <span className="big">{CAT_ICON[cat] ?? "📦"}</span>
+                <strong>{cat}</strong>
+                <span className="muted">{list.length} aplicativos{list.some((a) => sel.includes(a.id)) ? ` · ${list.filter((a) => sel.includes(a.id)).length} selecionado(s)` : ""}</span>
+              </button>
             ))}
-          </section>
-        ))}
-      </div>
-      {!columns.length && <p>Nenhum aplicativo encontrado.</p>}
+          </div>
+        ) : (
+          <>
+            <p><button className="ghost" onClick={() => setOpen(null)}>← Categorias</button> <strong>{CAT_ICON[open]} {open}</strong></p>
+            <List items={cats.find(([c]) => c === open)?.[1] ?? []} sel={sel} toggle={toggle} />
+          </>
+        )}
+      {q && !found.length && <p>Nenhum aplicativo encontrado.</p>}
     </>
   );
 }

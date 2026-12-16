@@ -53,6 +53,19 @@ async fn install_app(id: String) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .setup(|app| {
+            // Windows: fundo desfocado real (Mica no 11, acrílico no 10).
+            #[cfg(windows)]
+            {
+                use tauri::Manager;
+                use window_vibrancy::{apply_acrylic, apply_mica};
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = apply_mica(&w, None).or_else(|_| apply_acrylic(&w, Some((20, 22, 21, 90))));
+                }
+            }
+            let _ = app;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Setup Assistant");

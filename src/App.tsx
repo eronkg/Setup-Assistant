@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Computer from "./Computer";
 import Apps from "./Apps";
@@ -6,6 +6,7 @@ import logo from "./assets/logo.png";
 
 type Sys = { name: string; version: string; arch: string; desktop: string; detected: string };
 const SYSTEMS = ["Windows 11", "Windows 10", "Bazzite", "Fedora", "Ubuntu", "Debian"];
+const ICONS: Record<string, string> = { "Visão geral": "🏠", "Meu computador": "💻", "Aplicativos": "📦", "Gaming": "🎮", "Manutenção": "🔧", "Preferências": "⚙️" };
 const PAGES = ["Visão geral", "Meu computador", "Aplicativos", "Gaming", "Manutenção", "Preferências"];
 
 export default function App() {
@@ -16,11 +17,33 @@ export default function App() {
   const [page, setPage] = useState(PAGES[0]);
   const [open, setOpen] = useState(true);
   const [motion, setMotion] = useState(() => localStorage.getItem("motion") !== "off");
+  const [glass, setGlass] = useState(() => localStorage.getItem("glass") !== "off");
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") ?? "dark");
+  const [transp, setTransp] = useState(() => Number(localStorage.getItem("transp") ?? 35));
 
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? "on" : "off";
     localStorage.setItem("motion", motion ? "on" : "off");
   }, [motion]);
+
+  useEffect(() => {
+    document.documentElement.dataset.glass = glass ? "on" : "off";
+    localStorage.setItem("glass", glass ? "on" : "off");
+  }, [glass]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const apply = () => (document.documentElement.dataset.theme = theme === "auto" ? (mq.matches ? "light" : "dark") : theme);
+    apply();
+    localStorage.setItem("theme", theme);
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--veil", String(1 - transp / 100));
+    localStorage.setItem("transp", String(transp));
+  }, [transp]);
 
   useEffect(() => {
     const wait = new Promise((r) => setTimeout(r, 1400));
@@ -52,7 +75,7 @@ export default function App() {
         <img className="logo" src={logo} alt="" /><h1>Boas-vindas</h1>
         <p>{error || `Detectamos ${sys?.name} (${sys?.arch}).`}</p>
         {picker}{warning}
-        <button disabled={!chosen} onClick={() => setStage("app")}>Entrar no programa</button>
+        <button className="primary" disabled={!chosen} onClick={() => setStage("app")}>Entrar no programa</button>
       </main>
     );
 
@@ -62,17 +85,22 @@ export default function App() {
       <nav>
         <img className="navlogo" src={logo} alt="Setup Assistant" />
         <button className="ghost" aria-expanded={open} aria-label="Abrir ou fechar menu" onClick={() => setOpen(!open)}>☰</button>
-        {open && PAGES.map((p) => (
-          <button key={p} className={p === page ? "item active" : "item"} aria-current={p === page ? "page" : undefined} onClick={() => setPage(p)}>{p}</button>
-        ))}
+        <div className="menu" style={{ "--idx": PAGES.indexOf(page) } as CSSProperties}>
+          <i className="pill" />
+          {PAGES.map((p) => (
+            <button key={p} title={p} className={p === page ? "item active" : "item"} aria-current={p === page ? "page" : undefined} onClick={() => setPage(p)}>
+              <span className="ico">{ICONS[p]}</span><span className="lbl">{p}</span>
+            </button>
+          ))}
+        </div>
       </nav>
-      <section key={page} className="enter">
+      <section key={page} className="enter page">
         <h2>{page}</h2>
         {page === "Visão geral" ? (
           <>
             {error && <p className="warn">{error}</p>}
             {warning}
-            <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            <div className="cards">{facts.map(([k, v]) => <div className="card fact" key={k}><div className="muted">{k}</div><strong>{v}</strong></div>)}</div>
           </>
         ) : page === "Aplicativos" ? (
           <Apps />
@@ -81,7 +109,16 @@ export default function App() {
         ) : page === "Preferências" ? (
           <>
             {picker}{warning}
+            <label className="field">Tema
+              <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+                <option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático (segue o sistema)</option>
+              </select>
+            </label>
+            <label className="field">Transparência da janela: {transp}%
+              <input type="range" min={0} max={80} value={transp} onChange={(e) => setTransp(Number(e.target.value))} />
+            </label>
             <label className="check"><input type="checkbox" checked={motion} onChange={(e) => setMotion(e.target.checked)} /> Animações</label>
+            <label className="check"><input type="checkbox" checked={glass} onChange={(e) => setGlass(e.target.checked)} /> Efeito de vidro (desligue se ficar pesado)</label>
           </>
         ) : (
           <p>Este módulo ainda não foi construído. Ele chega em uma próxima etapa.</p>

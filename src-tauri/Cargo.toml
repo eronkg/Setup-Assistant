@@ -3,6 +3,9 @@ name = "setup-assistant"
 version = "0.1.0"
 edition = "2021"
 
+[target.'cfg(windows)'.dependencies]
+window-vibrancy = "0.5"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
