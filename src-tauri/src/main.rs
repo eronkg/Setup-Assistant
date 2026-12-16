@@ -2,6 +2,7 @@
 mod apps;
 mod gaming;
 mod hw;
+mod maintenance;
 use sysinfo::System;
 
 #[derive(serde::Serialize)]
@@ -37,30 +38,32 @@ fn system_info() -> Sys {
     }
 }
 
-#[tauri::command]
-async fn hardware() -> hw::Hw {
-    hw::collect()
+// Chamadas demoradas vão para uma thread de bloqueio, sem travar os outros comandos.
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-async fn apps_list() -> Vec<apps::AppInfo> {
-    apps::list()
-}
+// Só uma instalação ou manutenção por vez.
+static BUSY: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+#[tauri::command]
+async fn hardware() -> Result<hw::Hw, String> { blocking(hw::collect).await }
+#[tauri::command]
+async fn apps_list() -> Result<Vec<apps::AppInfo>, String> { blocking(apps::list).await }
 #[tauri::command]
 async fn install_app(id: String) -> Result<(), String> {
-    apps::install(&id)
+    blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); apps::install(&id) }).await?
 }
-
 #[tauri::command]
-async fn device_info() -> gaming::Device {
-    gaming::device()
-}
-
+fn tasks_list() -> Vec<maintenance::Task> { maintenance::list() }
 #[tauri::command]
-async fn gaming_profile() -> gaming::Profile {
-    gaming::profile()
+async fn run_task(id: String) -> Result<(), String> {
+    blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); maintenance::run(&id) }).await?
 }
+#[tauri::command]
+async fn device_info() -> Result<gaming::Device, String> { blocking(gaming::device).await }
+#[tauri::command]
+async fn gaming_profile() -> Result<gaming::Profile, String> { blocking(gaming::profile).await }
 
 fn main() {
     tauri::Builder::default()
@@ -77,7 +80,7 @@ fn main() {
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app, device_info, gaming_profile])
+        .invoke_handler(tauri::generate_handler![system_info, hardware, apps_list, install_app, tasks_list, run_task, device_info, gaming_profile])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Setup Assistant");
 }

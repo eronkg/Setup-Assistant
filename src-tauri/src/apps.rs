@@ -38,17 +38,30 @@ fn command_text(t: &str) -> String {
     else { format!("flatpak install --user -y flathub {t}") }
 }
 
+/// IDs instalados. No Windows usa o JSON do `winget export`, que não corta nomes longos.
+fn installed_ids() -> Vec<String> {
+    if !cfg!(windows) {
+        return cmd("flatpak").args(["list", "--app", "--columns=application"]).output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).lines().map(|l| l.trim().to_string()).collect())
+            .unwrap_or_default();
+    }
+    let file = std::env::temp_dir().join(format!("setup-assistant-{}.json", std::process::id()));
+    let _ = cmd("winget").arg("export").arg("-o").arg(&file).arg("--accept-source-agreements").output();
+    let json = std::fs::read_to_string(&file).unwrap_or_default();
+    let _ = std::fs::remove_file(&file);
+    json.split("\"PackageIdentifier\"").skip(1)
+        .filter_map(|p| p.split('"').nth(1).map(String::from)).collect()
+}
+
 /// Somente leitura: lista o catálogo e o que já está instalado.
 pub fn list() -> Vec<AppInfo> {
-    let out = if cfg!(windows) { cmd("winget").arg("list").output() }
-              else { cmd("flatpak").args(["list", "--app", "--columns=application"]).output() };
-    let text = out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+    let text = installed_ids();
     catalog().iter().map(|d| {
         let t = target(d);
         AppInfo {
             id: d.id.clone(), name: d.name.clone(), desc: d.desc.clone(), category: d.cat.clone(), logo: d.logo.clone(),
             available: t.is_some(),
-            installed: t.as_deref().map_or(false, |t| text.lines().any(|l| if cfg!(windows) { l.contains(t) } else { l.trim() == t }))
+            installed: t.as_deref().map_or(false, |t| text.iter().any(|i| i.eq_ignore_ascii_case(t)))
                 || (!cfg!(windows) && d.bin.as_deref().map_or(false, in_path)),
             command: t.as_deref().map(command_text).unwrap_or_default(),
         }
@@ -61,6 +74,10 @@ pub fn install(id: &str) -> Result<(), String> {
     let d = all.iter().find(|d| d.id == id).ok_or("Aplicativo desconhecido")?;
     let t = target(d).ok_or("Indisponível neste sistema")?;
     let t = t.as_str();
+    let manager = if cfg!(windows) { "winget" } else { "flatpak" };
+    if cmd(manager).arg("--version").output().is_err() {
+        return Err(format!("O {manager} não está instalado. Instale-o e tente de novo."));
+    }
     let out = if cfg!(windows) {
         cmd("winget").args(["install", "--id", t, "-e", "--silent",
             "--accept-package-agreements", "--accept-source-agreements"]).output()

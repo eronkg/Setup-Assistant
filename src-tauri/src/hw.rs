@@ -16,8 +16,31 @@ fn read(path: impl AsRef<std::path::Path>) -> Option<String> {
     fs::read_to_string(path).ok().map(|s| s.trim().to_string())
 }
 
-/// Linux: lê a placa de vídeo em /sys. Em outros sistemas retorna vazio.
+fn powershell(script: &str) -> Option<String> {
+    let out = crate::apps::cmd("powershell").args(["-NoProfile", "-Command", script]).output().ok()?;
+    Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|s| !s.is_empty())
+}
+
+fn battery() -> Option<f32> {
+    if !cfg!(windows) {
+        return (0..3).find_map(|i| read(format!("/sys/class/power_supply/BAT{i}/capacity"))).and_then(|v| v.parse().ok());
+    }
+    // Consultar o PowerShell é caro: guarda o valor por 60 s.
+    static CACHE: std::sync::Mutex<Option<(std::time::Instant, Option<f32>)>> = std::sync::Mutex::new(None);
+    let mut c = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((at, v)) = *c { if at.elapsed().as_secs() < 60 { return v; } }
+    let v = powershell("(Get-CimInstance Win32_Battery | Select-Object -First 1).EstimatedChargeRemaining").and_then(|s| s.parse().ok());
+    *c = Some((std::time::Instant::now(), v));
+    v
+}
+
+/// Nome da placa de vídeo (no Linux, também o uso, quando o driver informa).
 fn gpu() -> (Option<String>, Option<f32>) {
+    if cfg!(windows) {
+        static NAME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+        let name = NAME.get_or_init(|| powershell("(Get-CimInstance Win32_VideoController).Name -join ' + '"));
+        return (name.clone(), None);
+    }
     for i in 0..8 {
         let dir = format!("/sys/class/drm/card{i}/device");
         let Some(vendor) = read(format!("{dir}/vendor")) else { continue };
@@ -61,7 +84,7 @@ pub fn collect() -> Hw {
         cpu_use: sys.global_cpu_usage(),
         mem_total: sys.total_memory(), mem_used: sys.used_memory(),
         gpu, gpu_use,
-        battery: (0..3).find_map(|i| read(format!("/sys/class/power_supply/BAT{i}/capacity"))).and_then(|v| v.parse().ok()),
+        battery: battery(),
         disks, temps,
     }
 }

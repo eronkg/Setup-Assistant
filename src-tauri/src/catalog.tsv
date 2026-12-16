@@ -2,7 +2,7 @@
 firefox|Firefox|Navegador de código aberto|Navegadores|org.mozilla.firefox|Mozilla.Firefox|firefox
 brave|Brave|Bloqueio de anúncios embutido|Navegadores|com.brave.Browser|Brave.Brave|brave
 chrome|Google Chrome|Navegador mais usado|Navegadores|com.google.Chrome|Google.Chrome|googlechrome
-vivaldi|Vivaldi|Navegador personalizável|Navegadores|com.vivaldi.Vivaldi|VivaldiTechnologies.Vivaldi|vivaldi
+vivaldi|Vivaldi|Navegador personalizável|Navegadores|com.vivaldi.Vivaldi|Vivaldi.Vivaldi|vivaldi
 discord|Discord|Voz e texto para comunidades|Comunicação|com.discordapp.Discord|Discord.Discord|discord
 telegram|Telegram|Mensagens rápidas|Comunicação|org.telegram.desktop|Telegram.TelegramDesktop|telegram
 signal|Signal|Mensagens privadas|Comunicação|org.signal.Signal|OpenWhisperSystems.Signal|signal
@@ -34,13 +34,13 @@ vscodium|VSCodium|VS Code sem telemetria|Desenvolvimento|com.vscodium.codium|VSC
 git|Git|Controle de versão|Desenvolvimento|-|Git.Git|git
 githubdesktop|GitHub Desktop|Interface gráfica do Git|Desenvolvimento|io.github.shiftey.Desktop|GitHub.GitHubDesktop|github
 postman|Postman|Testes de API|Desenvolvimento|com.getpostman.Postman|Postman.Postman|postman
-dbeaver|DBeaver|Banco de dados|Desenvolvimento|io.dbeaver.DBeaverCommunity|dbeaver.dbeaver|dbeaver
+dbeaver|DBeaver|Banco de dados|Desenvolvimento|io.dbeaver.DBeaverCommunity|DBeaver.DBeaver.Community|dbeaver
 notepadpp|Notepad++|Editor de texto|Desenvolvimento|-|Notepad++.Notepad++|notepadplusplus
 bitwarden|Bitwarden|Gerenciador de senhas|Segurança e rede|com.bitwarden.desktop|Bitwarden.Bitwarden|bitwarden
 keepassxc|KeePassXC|Cofre de senhas local|Segurança e rede|org.keepassxc.KeePassXC|KeePassXCTeam.KeePassXC|keepassxc
 protonvpn|Proton VPN|VPN sem registro|Segurança e rede|com.protonvpn.www|Proton.ProtonVPN|protonvpn
 wireshark|Wireshark|Análise de rede|Segurança e rede|org.wireshark.Wireshark|WiresharkFoundation.Wireshark|wireshark
-anydesk|AnyDesk|Acesso remoto|Segurança e rede|com.anydesk.Anydesk|AnyDeskSoftwareGmbH.AnyDesk|anydesk
+anydesk|AnyDesk|Acesso remoto|Segurança e rede|com.anydesk.Anydesk|AnyDesk.AnyDesk|anydesk
 qbittorrent|qBittorrent|Cliente de torrent|Utilitários|org.qbittorrent.qBittorrent|qBittorrent.qBittorrent|qbittorrent
 localsend|LocalSend|Enviar arquivos na rede local|Utilitários|org.localsend.localsend_app|LocalSend.LocalSend|localsend
 bleachbit|BleachBit|Limpeza do sistema|Utilitários|org.bleachbit.BleachBit|BleachBit.BleachBit|-

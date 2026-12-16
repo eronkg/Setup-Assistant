@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { LOGOS } from "./icons";
+import * as queue from "./queue";
 
 type App = { id: string; name: string; desc: string; category: string; available: boolean; installed: boolean; command: string; logo: string | null };
 const CAT_ICON: Record<string, string> = {
@@ -8,7 +9,7 @@ const CAT_ICON: Record<string, string> = {
   "Multimídia": "🎬", "Desenvolvimento": "💻", "Segurança e rede": "🛡️", "Utilitários": "🧰",
 };
 
-function Logo({ app }: { app: App }) {
+function Logo({ app }: { app: { name: string; logo: string | null } }) {
   const l = app.logo ? LOGOS[app.logo] : undefined;
   return (
     <span className="tile" aria-hidden="true">
@@ -38,14 +39,11 @@ export default function Apps({ only, recommended }: { only?: string; recommended
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string[]>([]);
-  const [phase, setPhase] = useState<"pick" | "confirm" | "run" | "done">("pick");
-  const [current, setCurrent] = useState("");
-  const [results, setResults] = useState<Record<string, string>>({});
-  const cancel = useRef(false);
+  const { phase, items, current, results } = queue.useQueue();
 
   const load = () =>
     invoke<App[]>("apps_list").then(setApps).catch((e) => setError(`Não foi possível ler o catálogo: ${e}`));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (phase === "pick" || phase === "done") load(); }, [phase]);
 
   const [open, setOpen] = useState<string | null>(null);
   const pool = useMemo(() => (apps ?? []).filter((a) => (only ? a.category === only : a.category !== "Gaming")), [apps, only]);
@@ -58,34 +56,13 @@ export default function Apps({ only, recommended }: { only?: string; recommended
   const chosen = (apps ?? []).filter((a) => sel.includes(a.id));
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  async function run() {
-    cancel.current = false;
-    setResults({});
-    setPhase("run");
-    for (const a of chosen) {
-      if (cancel.current) { setResults((r) => ({ ...r, [a.id]: "Cancelado" })); continue; }
-      setCurrent(a.name);
-      try {
-        await invoke("install_app", { id: a.id });
-        setResults((r) => ({ ...r, [a.id]: "Instalado" }));
-      } catch (e) {
-        setResults((r) => ({ ...r, [a.id]: `Falhou: ${e}` }));
-      }
-    }
-    setSel([]);
-    setPhase("done");
-    load();
-  }
-
-  if (!apps) return <p role="status">{error || "Carregando o catálogo…"}</p>;
-
   if (phase !== "pick")
     return (
       <>
         <h3>{phase === "confirm" ? "Confirme as instalações" : phase === "run" ? `Instalando ${current}…` : "Resultado"}</h3>
-        {phase === "run" && <div className="bar"><i style={{ width: `${(Object.keys(results).length / chosen.length) * 100}%` }} /></div>}
+        {phase === "run" && <div className="bar"><i style={{ width: `${(Object.keys(results).length / items.length) * 100}%` }} /></div>}
         <dl>
-          {chosen.map((a) => (
+          {items.map((a) => (
             <div key={a.id}>
               <dt><Logo app={a} /> {a.name}<br /><small className="muted">{phase === "confirm" ? a.command : ""}</small></dt>
               <dd>{results[a.id] ?? (phase === "run" ? "Aguardando" : "")}</dd>
@@ -93,13 +70,15 @@ export default function Apps({ only, recommended }: { only?: string; recommended
           ))}
         </dl>
         {phase === "confirm" && (<>
-          <button className="primary" onClick={run}>Confirmar e instalar</button>{" "}
-          <button className="ghost" onClick={() => setPhase("pick")}>Voltar</button>
+          <button className="primary" onClick={() => { setSel([]); queue.run(); }}>Confirmar e instalar</button>{" "}
+          <button className="ghost" onClick={queue.reset}>Voltar</button>
         </>)}
-        {phase === "run" && <button className="ghost" onClick={() => (cancel.current = true)}>Cancelar após o atual</button>}
-        {phase === "done" && <button onClick={() => { setResults({}); setPhase("pick"); }}>Voltar ao catálogo</button>}
+        {phase === "run" && <button className="ghost" onClick={queue.stop}>Cancelar após o atual</button>}
+        {phase === "done" && <button onClick={queue.reset}>Voltar ao catálogo</button>}
       </>
     );
+
+  if (!apps) return <p role="status">{error || "Carregando o catálogo…"}</p>;
 
   return (
     <>
@@ -107,7 +86,7 @@ export default function Apps({ only, recommended }: { only?: string; recommended
       <div className="tools">
         <input type="search" placeholder="Buscar aplicativos" value={q} onChange={(e) => setQ(e.target.value)} />
         {recommended && <button onClick={() => setSel((apps ?? []).filter((a) => recommended.includes(a.id) && a.available && !a.installed).map((a) => a.id))}>Selecionar recomendados</button>}
-        <button className="primary" disabled={!sel.length} onClick={() => setPhase("confirm")}>Instalar selecionados ({sel.length})</button>
+        <button className="primary" disabled={!sel.length} onClick={() => queue.confirm(chosen)}>Instalar selecionados ({sel.length})</button>
       </div>
       {only || q ? <List items={found} sel={sel} toggle={toggle} />
         : open === null ? (
