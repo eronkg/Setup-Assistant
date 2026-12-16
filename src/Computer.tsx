@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { fetchCached, last } from "./cache";
 import Health from "./Health";
 
 type Hw = {
@@ -40,7 +40,7 @@ function Meter({ title, detail, value }: { title: string; detail: string; value:
 }
 
 export default function Computer() {
-  const [hw, setHw] = useState<Hw | null>(null);
+  const [hw, setHw] = useState<Hw | null>(() => last<Hw>("hardware"));
   const [error, setError] = useState("");
   const [history, setHistory] = useState<[number, number][]>([]);
   const [copied, setCopied] = useState("");
@@ -49,7 +49,7 @@ export default function Computer() {
     let alive = true;
     let timer = 0;
     const load = () =>
-      invoke<Hw>("hardware")
+      fetchCached<Hw>("hardware")
         .then((h) => { if (alive) { setHw(h); setError("");
           setHistory((p) => [...p.slice(-59), [h.cpu_use, h.mem_total ? (h.mem_used / h.mem_total) * 100 : 0]]); } })
         .catch((e) => alive && setError(`Não foi possível ler o hardware: ${e}`))

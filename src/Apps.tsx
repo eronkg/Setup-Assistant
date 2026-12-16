@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { LOGOS } from "./icons";
+import { fetchCached, last } from "./cache";
 import * as queue from "./queue";
 
 type App = { id: string; name: string; desc: string; category: string; available: boolean; installed: boolean; managed: boolean; command: string; logo: string | null };
@@ -47,17 +48,17 @@ function List({ items, sel, toggle, updates, onOpen }: ListProps) {
 const VERB = { install: ["instalar", "Instalando"], uninstall: ["desinstalar", "Desinstalando"], update: ["atualizar", "Atualizando"] };
 
 export default function Apps({ only, recommended }: { only?: string; recommended?: string[] }) {
-  const [apps, setApps] = useState<App[] | null>(null);
+  const [apps, setApps] = useState<App[] | null>(() => last<App[]>("apps_list"));
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string[]>([]);
   const { phase, items, current, results, line, action } = queue.useQueue();
-  const [updates, setUpdates] = useState<string[]>([]);
+  const [updates, setUpdates] = useState<string[]>(() => last<string[]>("app_updates") ?? []);
   const [sizes, setSizes] = useState<Record<string, string>>({});
   const [cat, setCat] = useState("");
   const [status, setStatus] = useState("");
 
-  useEffect(() => { if (phase === "pick") invoke<string[]>("app_updates").then(setUpdates).catch(() => setError("Não foi possível procurar atualizações.")); }, [phase]);
+  useEffect(() => { if (phase === "pick") fetchCached<string[]>("app_updates").then(setUpdates).catch(() => setError("Não foi possível procurar atualizações.")); }, [phase]);
   useEffect(() => {
     if (phase !== "confirm" || action !== "install") return;
     items.forEach((a) => invoke<string | null>("app_size", { id: a.id })
@@ -69,7 +70,7 @@ export default function Apps({ only, recommended }: { only?: string; recommended
   const pct = line.match(/(\d{1,3})\s?%/)?.[1];
 
   const load = () =>
-    invoke<App[]>("apps_list").then(setApps).catch((e) => setError(`Não foi possível ler o catálogo: ${e}`));
+    fetchCached<App[]>("apps_list").then(setApps).catch((e) => setError(`Não foi possível ler o catálogo: ${e}`));
   useEffect(() => { if (phase === "pick" || phase === "done") load(); }, [phase]);
 
   const [open, setOpen] = useState<string | null>(null);

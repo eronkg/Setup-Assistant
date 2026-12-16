@@ -8,6 +8,7 @@ pub struct Tool { id: &'static str, group: &'static str, name: &'static str, des
 fn t(id: &'static str, group: &'static str, name: &'static str, desc: &'static str) -> Tool { Tool { id, group, name, desc } }
 
 pub fn list() -> Vec<Tool> {
+    // Os itens "setup" só aparecem na tela "Configurar meu PC".
     let linux = !cfg!(windows);
     let mut v = vec![
         t("steam", "game", "Espaço da Steam", "Mostra quanto cada jogo ocupa."),
@@ -23,6 +24,10 @@ pub fn list() -> Vec<Tool> {
     } else {
         v.push(t("restore", "system", "Ponto de restauração", "Pede permissão de administrador. A Proteção do Sistema precisa estar ativada."));
     }
+    let mut setup = vec!["power", "undo-power"];
+    if linux { setup.extend(["dark", "undo-dark"]); }
+    else { setup.extend(["gameon", "undo-gameon", "privacy", "undo-privacy", "undo-ext", "undo-dark"]); }
+    v.extend(setup.into_iter().map(|id| t(id, "setup", id, "")));
     if !linux {
         v.push(t("ext", "tweak", "Mostrar extensões", "Exibe .exe, .txt etc. Vale ao reabrir o Explorador."));
         v.push(t("dark", "tweak", "Tema escuro", "Ativa o modo escuro no Windows e nos apps."));
@@ -164,12 +169,23 @@ pub fn run(id: &str) -> Result<String, String> {
     }
     let reg = |key: &str, value: &str, data: &str| simple("reg", &["add", key, "/v", value, "/t", "REG_DWORD", "/d", data, "/f"], "Aplicado.");
     match id {
-        "ext" => reg("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "HideFileExt", "0"),
-        "dark" => {
-            let key = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
-            reg(key, "AppsUseLightTheme", "0")?;
-            reg(key, "SystemUsesLightTheme", "0")
+        "power" | "undo-power" => {
+            let on = id == "power";
+            if cfg!(windows) { simple("powercfg", &["/setactive", if on { "SCHEME_MIN" } else { "SCHEME_BALANCED" }], "Plano de energia aplicado.") }
+            else { simple("powerprofilesctl", &["set", if on { "performance" } else { "balanced" }], "Perfil de energia aplicado.") }
         }
+        "dark" | "undo-dark" => {
+            if !cfg!(windows) {
+                return simple("plasma-apply-colorscheme", &[if id == "dark" { "BreezeDark" } else { "BreezeLight" }], "Tema aplicado.");
+            }
+            let key = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
+            let light = if id == "dark" { "0" } else { "1" };
+            reg(key, "AppsUseLightTheme", light)?;
+            reg(key, "SystemUsesLightTheme", light)
+        }
+        "ext" | "undo-ext" => reg("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "HideFileExt", if id == "ext" { "0" } else { "1" }),
+        "gameon" | "undo-gameon" => reg("HKCU\\Software\\Microsoft\\GameBar", "AutoGameModeEnabled", if id == "gameon" { "1" } else { "0" }),
+        "privacy" | "undo-privacy" => reg("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "Enabled", if id == "privacy" { "0" } else { "1" }),
         "steam" => steam_space(),
         "backup" => backup(),
         "protonge" => proton(),

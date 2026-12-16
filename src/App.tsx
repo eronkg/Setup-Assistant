@@ -5,14 +5,15 @@ import Apps from "./Apps";
 import Gaming from "./Gaming";
 import Maintenance from "./Maintenance";
 import Tools from "./Tools";
+import Setup from "./Setup";
 import DiskAlert from "./DiskAlert";
 import { startGamepad } from "./gamepad";
 import logo from "./assets/logo.png";
 
 type Dev = { kind: string; model: string };
 type Sys = { name: string; version: string; arch: string; desktop: string; detected: string };
-const ICONS: Record<string, string> = { "Visão geral": "🏠", "Meu computador": "💻", "Aplicativos": "📦", "Gaming": "🎮", "Manutenção": "🔧", "Preferências": "⚙️" };
-const PAGES = ["Visão geral", "Meu computador", "Aplicativos", "Gaming", "Manutenção", "Preferências"];
+const ICONS: Record<string, string> = { "Visão geral": "🏠", "Configurar meu PC": "🚀", "Meu computador": "💻", "Aplicativos": "📦", "Gaming": "🎮", "Manutenção": "🔧", "Preferências": "⚙️" };
+const PAGES = ["Visão geral", "Configurar meu PC", "Meu computador", "Aplicativos", "Gaming", "Manutenção", "Preferências"];
 
 export default function App() {
   const [stage, setStage] = useState<"splash" | "welcome" | "app">("splash");
@@ -22,7 +23,7 @@ export default function App() {
   const [page, setPage] = useState(PAGES[0]);
   const [open, setOpen] = useState(true);
   const [motion, setMotion] = useState(() => localStorage.getItem("motion") !== "off");
-  const [glass, setGlass] = useState(() => localStorage.getItem("glass") !== "off");
+  const [glass, setGlass] = useState(() => localStorage.getItem("blur") === "on");
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") ?? "dark");
   const [transp, setTransp] = useState(() => Number(localStorage.getItem("transp") ?? 0));
 
@@ -43,7 +44,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.glass = glass ? "on" : "off";
-    localStorage.setItem("glass", glass ? "on" : "off");
+    localStorage.setItem("blur", glass ? "on" : "off");
   }, [glass]);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function App() {
   }, [transp]);
 
   useEffect(() => {
-    const wait = new Promise((r) => setTimeout(r, 1400));
+    const wait = new Promise((r) => setTimeout(r, 400));
     Promise.all([
       invoke<Sys>("system_info")
         .then((s) => { setSys(s); })
@@ -113,6 +114,8 @@ export default function App() {
             {error && <p className="warn">{error}</p>}
             <div className="cards">{facts.map(([k, v]) => <div className="card fact" key={k}><div className="muted">{k}</div><strong>{v}</strong></div>)}</div>
           </>
+        ) : page === "Configurar meu PC" ? (
+          <Setup />
         ) : page === "Gaming" ? (
           <Gaming />
         ) : page === "Aplicativos" ? (
@@ -136,7 +139,7 @@ export default function App() {
               <input type="range" min={0} max={80} value={transp} onChange={(e) => setTransp(Number(e.target.value))} />
             </label>
             <label className="check"><input type="checkbox" checked={motion} onChange={(e) => setMotion(e.target.checked)} /> Animações</label>
-            <label className="check"><input type="checkbox" checked={glass} onChange={(e) => setGlass(e.target.checked)} /> Efeito de vidro (desligue se ficar pesado)</label>
+            <label className="check"><input type="checkbox" checked={glass} onChange={(e) => setGlass(e.target.checked)} /> Desfoque de vidro (pode deixar o programa pesado)</label>
           </>
         ) : (
           <>

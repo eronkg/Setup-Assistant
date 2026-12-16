@@ -37,8 +37,11 @@ export function startGamepad() {
       if (hit(5)) tab(1);
       last = now;
     }
-    frame = requestAnimationFrame(loop);
+    // Sem controle ligado, o laço para e não gasta processador.
+    frame = pad ? requestAnimationFrame(loop) : 0;
   };
+  const wake = () => { if (!frame) loop(); };
+  window.addEventListener("gamepadconnected", wake);
   loop();
-  return () => cancelAnimationFrame(frame);
+  return () => { window.removeEventListener("gamepadconnected", wake); cancelAnimationFrame(frame); };
 }
