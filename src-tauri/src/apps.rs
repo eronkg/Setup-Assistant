@@ -33,7 +33,27 @@ pub(crate) fn cmd(program: &str) -> Command {
     c
 }
 
+/// "gh:dono/repo:app.id" -> (repo, app.id)
+fn github(t: &str) -> Option<(&str, &str)> { t.strip_prefix("gh:")?.split_once(':') }
+
+/// Baixa o pacote Flatpak da última versão publicada no GitHub e instala.
+fn install_release(repo: &str) -> Result<std::process::Output, String> {
+    let api = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let json = cmd("curl").args(["-sfL", &api]).output().map_err(|e| format!("Falta o curl: {e}"))?;
+    let json = String::from_utf8_lossy(&json.stdout).into_owned();
+    let suffix = format!("linux-{}.flatpak", std::env::consts::ARCH);
+    let url = json.split('"').find(|p| p.starts_with("https://github.com/") && p.ends_with(&suffix))
+        .ok_or("Não encontrei o pacote no GitHub (sem internet ou limite de consultas). Tente mais tarde.")?;
+    let file = std::env::temp_dir().join(format!("setup-assistant-{}.flatpak", std::process::id()));
+    let ok = cmd("curl").args(["-sfL", "-o"]).arg(&file).arg(url).status().map_or(false, |s| s.success());
+    if !ok { return Err("Falha ao baixar o pacote.".into()); }
+    let out = cmd("flatpak").args(["install", "--user", "-y", "--noninteractive"]).arg(&file).output();
+    let _ = std::fs::remove_file(&file);
+    out.map_err(|e| e.to_string())
+}
+
 fn command_text(t: &str) -> String {
+    if let Some((repo, _)) = github(t) { return format!("Flatpak da última versão em github.com/{repo}"); }
     if cfg!(windows) { format!("winget install --id {t} -e --silent") }
     else { format!("flatpak install --user -y flathub {t}") }
 }
@@ -61,7 +81,7 @@ pub fn list() -> Vec<AppInfo> {
         AppInfo {
             id: d.id.clone(), name: d.name.clone(), desc: d.desc.clone(), category: d.cat.clone(), logo: d.logo.clone(),
             available: t.is_some(),
-            installed: t.as_deref().map_or(false, |t| text.iter().any(|i| i.eq_ignore_ascii_case(t)))
+            installed: t.as_deref().map_or(false, |t| { let t = github(t).map_or(t, |g| g.1); text.iter().any(|i| i.eq_ignore_ascii_case(t)) })
                 || (!cfg!(windows) && d.bin.as_deref().map_or(false, in_path)),
             command: t.as_deref().map(command_text).unwrap_or_default(),
         }
@@ -84,8 +104,15 @@ pub fn install(id: &str) -> Result<(), String> {
     } else {
         let _ = cmd("flatpak").args(["remote-add", "--user", "--if-not-exists", "flathub",
             "https://dl.flathub.org/repo/flathub.flatpakrepo"]).output();
-        cmd("flatpak").args(["install", "--user", "-y", "--noninteractive", "flathub", t]).output()
+        match github(t) {
+            Some((repo, _)) => return finish(install_release(repo)?),
+            None => cmd("flatpak").args(["install", "--user", "-y", "--noninteractive", "flathub", t]).output(),
+        }
     }.map_err(|e| format!("Não foi possível executar o instalador: {e}"))?;
+    finish(out)
+}
+
+fn finish(out: std::process::Output) -> Result<(), String> {
     if out.status.success() { return Ok(()); }
     let msg = String::from_utf8_lossy(if out.stderr.is_empty() { &out.stdout } else { &out.stderr });
     Err(msg.lines().rev().take(3).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" "))

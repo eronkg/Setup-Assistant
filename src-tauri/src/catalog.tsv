@@ -59,3 +59,6 @@ heroic|Heroic Games Launcher|Epic, GOG e Amazon no Linux|Gaming|com.heroicgamesl
 lutris|Lutris|Jogos e emuladores em um só lugar|Gaming|net.lutris.Lutris|-|lutris|lutris
 bottles|Bottles|Roda programas do Windows|Gaming|com.usebottles.bottles|-|bottles
 protonupqt|ProtonUp-Qt|Instala Proton-GE e Wine-GE|Gaming|net.davidotek.pupgui2|-|-
+
+artcraft|ArtCraft|Criação de imagem e vídeo com IA|Edição e criação|gh:storytold/artcraft:ai.artcraft.app|ArtCraft.ArtCraft|-
+craftlauncher|ArtCraft Launcher|Instala os apps da suíte ArtCraft|Edição e criação|gh:storytold/craft-launcher:ai.storyteller.artcraft-launcher|ArtCraft.CraftLauncher|-

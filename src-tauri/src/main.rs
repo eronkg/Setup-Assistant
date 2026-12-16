@@ -57,7 +57,7 @@ async fn install_app(id: String) -> Result<(), String> {
 #[tauri::command]
 fn tasks_list() -> Vec<maintenance::Task> { maintenance::list() }
 #[tauri::command]
-async fn run_task(id: String) -> Result<(), String> {
+async fn run_task(id: String) -> Result<String, String> {
     blocking(move || { let _g = BUSY.lock().unwrap_or_else(|e| e.into_inner()); maintenance::run(&id) }).await?
 }
 #[tauri::command]

@@ -139,3 +139,24 @@ dl>div:nth-child(8){animation-delay:320ms}
 [data-device=handheld] input[type=checkbox]{width:24px;height:24px}
 .tips{margin:0;padding-left:20px;color:var(--muted)}
 .tips li{margin:6px 0}
+/* alinhamento geral */
+.page{width:100%;max-width:1160px;margin:0 auto;min-width:0}
+.page h2{margin:0 0 18px;font-size:28px}
+.page h3{margin:26px 0 12px}
+nav{position:sticky;top:12px;height:calc(100vh - 24px);overflow-y:auto}
+nav .ghost{width:46px;padding:0;height:40px}
+.navlogo{margin:2px 0 6px 2px}
+.shell.closed{grid-template-columns:82px 1fr}
+.closed .item{padding:0 11px}
+.cards{align-items:stretch}
+.card{display:flex;flex-direction:column;gap:4px}
+.card>button{margin-top:auto}
+.card>.muted+button,.card>span+button{margin-top:auto}
+.card .bar{margin:2px 0 8px;flex:none}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:stretch}
+.tool{display:flex;gap:8px;white-space:nowrap}
+.tool .muted{margin-left:auto}
+.art{width:100%;height:100%;min-height:150px;max-height:210px;align-self:center}
+.field{max-width:100%}
+.check{display:flex;align-items:center;gap:10px}
+@media (max-width:900px){.page{padding:22px 18px}}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Apps from "./Apps";
+import DeviceArt from "./DeviceArt";
 
 type Prof = {
   device: { kind: string; model: string };
@@ -21,14 +22,15 @@ export default function Gaming() {
 
   return (
     <>
-      <div className="cards">
+      <div className="hero">
         <div className="card fact"><div className="muted">Aparelho detectado</div><strong>{icon} {p.device.model}</strong><span className="muted">{label}</span></div>
         {p.tools.length > 0 && (
           <div className="card fact">
             <div className="muted">Ferramentas do sistema</div>
-            {p.tools.map((t) => <div key={t.name}>{t.ok ? "✅" : "▫️"} {t.name} <span className="muted">{t.ok ? "encontrado" : "não encontrado"}</span></div>)}
+            {p.tools.map((t) => <div className="tool" key={t.name}>{t.ok ? "✅" : "▫️"} {t.name} <span className="muted">{t.ok ? "encontrado" : "não encontrado"}</span></div>)}
           </div>
         )}
+        <DeviceArt kind={p.device.kind} />
       </div>
       <h3>Recomendações para o seu aparelho</h3>
       <ul className="tips">{p.tips.map((t) => <li key={t}>{t}</li>)}</ul>

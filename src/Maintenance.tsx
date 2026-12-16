@@ -10,7 +10,7 @@ const mark = (id: string, v: string) => { status = { ...status, [id]: v }; subs.
 
 async function run(id: string) {
   mark(id, "Executando…");
-  try { await invoke("run_task", { id }); mark(id, "Concluído"); }
+  try { mark(id, await invoke<string>("run_task", { id })); }
   catch (e) { mark(id, `Falhou: ${e}`); }
 }
 
